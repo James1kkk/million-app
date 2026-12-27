@@ -13,10 +13,10 @@ main{max-width:460px;margin:auto}
 header{display:flex;justify-content:space-between;align-items:center;font:600 14px Unbounded,sans-serif}
 header span{font:400 12px Onest,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:4px 10px}
 h2{font:600 19px Unbounded,sans-serif;margin:22px 0 14px}
-.dial{position:relative;width:min(290px,80vw);aspect-ratio:1;margin:22px auto}
+.dial{position:relative;width:min(290px,80vw,38vh);aspect-ratio:1;margin:14px auto}
 .dial svg{width:100%;transform:rotate(-90deg)}
 .dial div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.dial b{font:300 76px/1 Unbounded,sans-serif;color:var(--gold)}
+.dial b{font:300 min(76px,10vh)/1 Unbounded,sans-serif;color:var(--gold)}
 .dial small{color:var(--mute)}
 button{font:600 15px Onest,sans-serif;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;width:100%;cursor:pointer;margin-top:10px}
 button.main{background:linear-gradient(110deg,#b88a36,#f4d893,#b88a36);border:0;color:#171003}
@@ -28,10 +28,15 @@ button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .seg{display:flex;gap:8px}
 p{color:var(--mute);margin:8px 0}
 [data-page]{display:none}[data-page].on{display:block}
-nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:auto;display:flex;background:#100d07ee;border:1px solid var(--line);border-radius:24px;padding:5px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:auto;display:flex;background:#100d07;box-shadow:0 0 0 14px #000;border:1px solid var(--line);border-radius:24px;padding:5px}
 nav button{border:0;background:none;margin:0;padding:11px 2px;font-size:12px;color:var(--mute)}
 nav button.on{background:#2a210f;color:var(--gold)}
 #toast{position:fixed;top:14px;left:50%;translate:-50%;background:var(--gold);color:#171003;border-radius:12px;padding:8px 16px;white-space:nowrap;display:none}
+.step{border-left:2px solid var(--line);padding:2px 0 2px 14px;margin:14px 0;animation:in .45s both}
+.step:nth-of-type(2){animation-delay:.15s}.step:nth-of-type(3){animation-delay:.3s}
+.step.done{border-color:var(--gold)}
+@keyframes in{from{opacity:0;translate:-14px}}
+@media(prefers-reduced-motion:reduce){.step{animation:none}}
 </style></head><body>
 <main>
 <header>MILLION VPN <span>демо</span></header>
@@ -52,12 +57,9 @@ nav button.on{background:#2a210f;color:var(--gold)}
 <section data-page="connect">
   <h2>Подключение</h2>
   <div class="seg" id="os"><button>iPhone</button><button>Android</button><button>Windows</button></div>
-  <p>1. Установи приложение Happ или INCY из официального магазина или с сайта разработчика.</p>
-  <p id="hint"></p>
-  <p>2. Добавь свою подписку.</p>
-  <button class="main" id="happ">Добавить в Happ</button>
-  <button id="copy">Скопировать ссылку</button>
-  <p>3. В приложении выбери сервер и нажми кнопку подключения. Для INCY вставь скопированную ссылку через «+».</p>
+  <div class="step"><p>1. Установи Happ или INCY.</p><p id="hint"></p></div>
+  <div class="step"><p>2. Добавь подписку.</p><button class="main" id="happ">Добавить в Happ</button><button id="copy">Скопировать ссылку</button></div>
+  <div class="step"><p>3. Выбери сервер и подключись. В INCY вставь ссылку через «+».</p></div>
 </section>
 
 <section data-page="devices">
@@ -72,6 +74,12 @@ nav button.on{background:#2a210f;color:var(--gold)}
   <button class="main" id="pay"></button>
 </section>
 
+<section data-page="bonus">
+  <h2>Бонусы</h2>
+  <p>Пригласи друга. Когда он впервые оплатит подписку, ты получишь 7 дней.</p>
+  <button class="main" id="ref">Скопировать мою ссылку</button>
+</section>
+
 <section data-page="help">
   <h2>Помощь</h2>
   <p>Не подключается: обнови подписку в приложении и выбери другой сервер.</p>
@@ -82,7 +90,7 @@ nav button.on{background:#2a210f;color:var(--gold)}
 
 <nav>
   <button data-go="home" class="on">Главная</button><button data-go="devices">Устройства</button>
-  <button data-go="plans">Тарифы</button><button data-go="help">Помощь</button>
+  <button data-go="plans">Тарифы</button><button data-go="bonus">Бонусы</button><button data-go="help">Помощь</button>
 </nav>
 <div id="toast" role="status"></div>
 
@@ -91,7 +99,7 @@ const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const $ = s => document.querySelector(s), all = s => document.querySelectorAll(s);
 // Демо-данные. Потом их будет отдавать сервер бота.
 const data = {days:20, total:30, limit:3, link:"https://example.com/sub/demo", devices:["iPhone 13"]};
-const plans = [["1 месяц",100],["3 месяца",270],["12 месяцев",900]];
+const plans = [["1 месяц",100,199],["3 месяца",270,499],["12 месяцев",900,1690]];
 let chosen = 1;
 
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",2200)}
@@ -115,9 +123,9 @@ function render(){
     list.append(b);
   });
   const pl=$("#planList"); pl.innerHTML="";
-  plans.forEach(([n,p],i)=>{
+  plans.forEach(([n,p,r],i)=>{
     const b=document.createElement("button"); b.className="row"+(i===chosen?" sel":"");
-    b.innerHTML=`<span>${n}</span><em>${p} ⭐</em>`;
+    b.innerHTML=`<span>${n}</span><em>${p} ⭐ / ${r} ₽</em>`;
     b.onclick=()=>{chosen=i;render()}; pl.append(b);
   });
   $("#pay").textContent="Оплатить "+plans[chosen][1]+" ⭐";
@@ -129,6 +137,11 @@ $("#copy").onclick=()=>navigator.clipboard.writeText(data.link).then(()=>toast("
 $("#happ").onclick=()=>location.href="happ://add/"+data.link;
 $("#pay").onclick=()=>toast("Демо: оплату подключим с сервером");
 $("#support").onclick=()=>toast("Добавь сюда ник поддержки");
+$("#happ").addEventListener("click",()=>all(".step")[1].classList.add("done"));
+$("#copy").addEventListener("click",()=>all(".step")[1].classList.add("done"));
+$("#ref").onclick=()=>{const id=tg?.initDataUnsafe?.user?.id;
+  if(!id) return toast("Открой апп из Telegram");
+  navigator.clipboard.writeText("https://t.me/AssiscAC_bot?start=ref_"+id).then(()=>toast("Ссылка скопирована"),()=>toast("Не получилось скопировать"))};
 render();
 requestAnimationFrame(()=>$("#arc").setAttribute("stroke-dasharray",data.days/data.total*100+" 100"));
 </script>
